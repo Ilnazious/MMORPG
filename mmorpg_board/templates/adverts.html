@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Доска объявлений MMORPG</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .advert { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .pagination { margin-top: 20px; }
+        .pagination a { margin: 0 5px; padding: 5px 10px; border: 1px solid #007bff; text-decoration: none; }
+        .pagination strong { margin: 0 5px; padding: 5px 10px; border: 1px solid #007bff; background: #007bff; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🎮 Доска объявлений MMORPG</h1>
+
+    {% for advert in adverts %}
+    <div class="advert">
+        <h2><a href="{% url 'advert_detail' advert.pk %}">{{ advert.title }}</a></h2>
+        <p><strong>Категория:</strong> {{ advert.get_categoryType_display }}</p>
+        <p><strong>Автор:</strong> {{ advert.author.username }}</p>
+        <p><strong>Дата:</strong> {{ advert.creationDate|date:"d.m.Y H:i" }}</p>
+        <div>{{ advert.text|safe|truncatewords:30 }}</div>
+    </div>
+    {% empty %}
+    <p>Пока нет объявлений. Будьте первым!</p>
+    {% endfor %}
+    <a href="{% url 'advert_create' %}" class="btn btn-success">Создать объявление</a>
+
+    <!-- Пагинация -->
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1">Первая</a>
+            <a href="?page={{ page_obj.previous_page_number }}">← Назад</a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <strong>{{ num }}</strong>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <a href="?page={{ num }}">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Вперед →</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}">Последняя</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</body>
+</html>

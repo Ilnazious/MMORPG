@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ advert.title }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .advert-info { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .response { border-left: 3px solid #007bff; padding: 10px; margin: 10px 0; background: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <a href="{% url 'adverts_list' %}">← Назад к списку</a>
+
+    <h1>{{ advert.title }}</h1>
+
+    <div class="advert-info">
+        <p><strong>Категория:</strong> {{ advert.get_categoryType_display }}</p>
+        <p><strong>Автор:</strong> {{ advert.author.username }}</p>
+        <p><strong>Дата создания:</strong> {{ advert.creationDate|date:"d.m.Y H:i" }}</p>
+    </div>
+
+    <div class="advert-content">
+        {{ advert.text|safe }}
+    </div>
+
+    <h2>💬 Отклики ({{ responses.count }})</h2>
+    {% for response in responses %}
+    <div class="response">
+        <p><strong>{{ response.author.username }}</strong>: {{ response.text }}</p>
+        <small>{{ response.created_at|date:"d.m.Y H:i" }}</small>
+    </div>
+    {% empty %}
+    <p>Пока нет откликов. Будьте первым!</p>
+    {% endfor %}
+
+    {% if user == advert.author %}
+    <div class="btn-group">
+        <a href="{% url 'advert_update' advert.pk %}" class="btn btn-primary">Редактировать</a>
+        <a href="{% url 'advert_delete' advert.pk %}" class="btn btn-danger">Удалить</a>
+    </div>
+    {% endif %}
+</body>
+</html>
