@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Мои отклики</title>
+    <style>
+        .response { border: 1px solid #ddd; padding: 15px; margin: 10px 0; }
+        .pending { background-color: #fff3cd; }
+        .accepted { background-color: #d4edda; }
+        .rejected { background-color: #f8d7da; }
+        .filters { background: #f8f9fa; padding: 15px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <h1>📨 Отклики на мои объявления</h1>
+
+    <div class="filters">
+        <form method="get">
+            {{ form.as_p }}
+            <button type="submit">Фильтровать</button>
+            <a href="{% url 'responses' %}">Сбросить</a>
+        </form>
+    </div>
+
+    {% for response in responses %}
+    <div class="response {{ response.status }}">
+        <h3>На объявление: {{ response.responseAdvert.title }}</h3>
+        <p><strong>От пользователя:</strong> {{ response.responseUser.username }}</p>
+        <p><strong>Дата:</strong> {{ response.date|date:"d.m.Y H:i" }}</p>
+        <p><strong>Статус:</strong> {{ response.get_status_display }}</p>
+        <p><strong>Текст отклика:</strong></p>
+        <p>{{ response.text }}</p>
+
+        <div>
+            {% if response.status == 'pending' %}
+                <a href="{% url 'accept_response' response.id %}"
+                   onclick="return confirm('Принять этот отклик?')">✅ Принять</a>
+                <a href="{% url 'reject_response' response.id %}"
+                   onclick="return confirm('Отклонить этот отклик?')">❌ Отклонить</a>
+            {% endif %}
+            <a href="{% url 'delete_response' response.id %}"
+               onclick="return confirm('Удалить этот отклик?')">🗑️ Удалить</a>
+        </div>
+    </div>
+    {% empty %}
+    <p>Нет откликов на ваши объявления.</p>
+    {% endfor %}
+
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if request.GET.advert %}&advert={{ request.GET.advert }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">« Первая</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.advert %}&advert={{ request.GET.advert }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">‹ Назад</a>
+        {% endif %}
+
+        <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.advert %}&advert={{ request.GET.advert }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Вперед ›</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.advert %}&advert={{ request.GET.advert }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Последняя »</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</body>
+</html>

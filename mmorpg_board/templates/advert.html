@@ -6,6 +6,43 @@
         body { font-family: Arial, sans-serif; margin: 40px; }
         .advert-info { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
         .response { border-left: 3px solid #007bff; padding: 10px; margin: 10px 0; background: #f8f9fa; }
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            margin: 5px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-group { margin: 20px 0; }
+        /* Стили для модального окна */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            width: 50%;
+            border-radius: 5px;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
     </style>
 </head>
 <body>
@@ -23,11 +60,27 @@
         {{ advert.text|safe }}
     </div>
 
+    {% if user.is_authenticated and user != advert.author %}
+        {% if not user_has_response %}
+        <div class="btn-group">
+            <button onclick="openModal()" class="btn btn-success">✏️ Написать отклик</button>
+        </div>
+        {% else %}
+        <div class="btn-group">
+            <p style="color: #dc3545;">Вы уже оставляли отклик на это объявление</p>
+        </div>
+        {% endif %}
+    {% elif not user.is_authenticated %}
+    <div class="btn-group">
+        <p>Чтобы оставить отклик, <a href="{% url 'login' %}">войдите</a> в аккаунт</p>
+    </div>
+    {% endif %}
+
     <h2>💬 Отклики ({{ responses.count }})</h2>
     {% for response in responses %}
     <div class="response">
-        <p><strong>{{ response.author.username }}</strong>: {{ response.text }}</p>
-        <small>{{ response.created_at|date:"d.m.Y H:i" }}</small>
+        <p><strong>{{ response.responseUser.username }}</strong>: {{ response.text }}</p>
+        <small>Статус: {{ response.get_status_display }} | {{ response.created_at|date:"d.m.Y H:i" }}</small>
     </div>
     {% empty %}
     <p>Пока нет откликов. Будьте первым!</p>
@@ -35,9 +88,39 @@
 
     {% if user == advert.author %}
     <div class="btn-group">
-        <a href="{% url 'advert_update' advert.pk %}" class="btn btn-primary">Редактировать</a>
-        <a href="{% url 'advert_delete' advert.pk %}" class="btn btn-danger">Удалить</a>
+        <a href="{% url 'advert_update' advert.pk %}" class="btn btn-primary">✏️ Редактировать</a>
+        <a href="{% url 'advert_delete' advert.pk %}" class="btn btn-danger">🗑️ Удалить</a>
     </div>
     {% endif %}
+
+    <div id="responseModal" class="modal">
+        <div class="modal-content">
+            <h3>Написать отклик на "{{ advert.title }}"</h3>
+            <form method="post" action="{% url 'add_response' advert.id %}">
+                {% csrf_token %}
+                <textarea name="text" rows="6" placeholder="Напишите ваш отклик здесь..." required></textarea>
+                <br>
+                <button type="submit" class="btn btn-success">Отправить на модерацию</button>
+                <button type="button" onclick="closeModal()" class="btn btn-danger">Отмена</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            document.getElementById('responseModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('responseModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            var modal = document.getElementById('responseModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
 </body>
 </html>

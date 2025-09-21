@@ -3,6 +3,10 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from ckeditor_uploader.fields import RichTextUploadingField
+import random
+import string
+from django.utils import  timezone
+from datetime import timedelta
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -45,6 +49,14 @@ class Advert(models.Model):
     def __str__(self):
         return self.title
 
+    def get_responses(self):
+        """Получить все отклики на объявление"""
+        return self.response_set.all()
+
+    def get_pending_responses(self):
+        """Получить отклики ожидающие рассмотрения"""
+        return self.response_set.filter(status=Response.STATUS_PENDING)
+
 
 class Response(models.Model):
     STATUS_PENDING = 'pending'
@@ -65,6 +77,28 @@ class Response(models.Model):
     def __str__(self):
         return f"Отклик {self.responseUser} на {self.responseAdvert.title}"
 
+    def accept(self):
+        """Принять отклик и отправить уведомление"""
+        self.status = self.STATUS_ACCEPTED
+        self.save()
+
+        if hasattr(self.responseUser, 'email') and self.responseUser.email:
+            from django.core.mail import send_mail
+            from django.conf import settings
+
+            send_mail(
+                'Ваш отклик принят!',
+                f'Ваш отклик на объявление "{self.responseAdvert.title}" был принят.',
+                settings.DEFAULT_FROM_EMAIL,
+                [self.responseUser.email],
+                fail_silently=False,
+            )
+
+    def reject(self):
+        """Отклонить отклик"""
+        self.status = self.STATUS_REJECTED
+        self.save()
+
 
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
@@ -75,3 +109,26 @@ def create_user_profile(sender, instance, created, **kwargs):
 def save_user_profile(sender, instance, **kwargs):
     if hasattr(instance, 'profile'):
         instance.profile.save()
+
+# Модель для одноразовых кодов
+class OneTimeCode(models.Model):
+    user= models.OneToOneField(User, on_delete=models.CASCADE)
+    code= models.CharField(max_length=6)
+    created_at= models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username}: {self.code}"
+
+    def is_valid(self):
+        return timezone.now() < self.created_at + timedelta(minutes=10)
+
+    @classmethod
+    def generate_code(cls):
+        return ''.join(random.choices(string.digits, k=6))
+
+    @classmethod
+    def create_code_for_user(cls, user):
+        cls.objects.filter(user=user).delete()
+
+        code = cls.generate_code()
+        return cls.objects.create(user=user, code=code)

@@ -62,7 +62,7 @@
             <a href="{% url 'adverts_list' %}">Главная</a>
             <a href="{% url 'advert_create' %}">Создать объявление</a>
             {% if user.is_authenticated %}
-                <a href="{% url 'private_responses' %}">Мои отклики</a>
+                <a href="{% url 'responses' %}">Мои отклики</a>
                 <a href="{% url 'logout' %}">Выйти ({{ user.username }})</a>
             {% else %}
                 <a href="{% url 'login' %}">Войти</a>
