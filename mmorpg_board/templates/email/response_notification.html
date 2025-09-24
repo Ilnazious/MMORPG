@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f4f4f4; padding: 10px; border-radius: 5px; }
+        .content { margin: 20px 0; }
+        .button { display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Новый отклик на ваше объявление</h2>
+        </div>
+
+        <div class="content">
+            <p>Здравствуйте, {{ advert_author.username }}!</p>
+
+            <p>Пользователь <strong>{{ response_author.username }}</strong> оставил отклик на ваше объявление:</p>
+
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                <h3>{{ advert.title }}</h3>
+                <p><strong>Текст отклика:</strong></p>
+                <p>{{ response.text }}</p>
+            </div>
+
+            <a href="{{ site_url }}/advert/{{ advert.id }}/" class="button">
+                Посмотреть все отклики
+            </a>
+        </div>
+
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd;">
+            <small>Это автоматическое уведомление. Пожалуйста, не отвечайте на это письмо.</small>
+        </div>
+    </div>
+</body>
+</html>

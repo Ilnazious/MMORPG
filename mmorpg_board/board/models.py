@@ -99,6 +99,15 @@ class Response(models.Model):
         self.status = self.STATUS_REJECTED
         self.save()
 
+    def save(self, *args, **kwargs):
+        if self.pk:
+            try:
+                old_instance = Response.objects.get(pk=self.pk)
+                self._old_status = old_instance.status
+            except Response.DoesNotExist:
+                self._old_status = None
+        super().save(*args, **kwargs)
+
 
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
@@ -132,3 +141,24 @@ class OneTimeCode(models.Model):
 
         code = cls.generate_code()
         return cls.objects.create(user=user, code=code)
+
+#  Модели для рассылок
+class Newsletter(models.Model):
+    subject = models.CharField(max_length=200)
+    message = models.TextField()
+    sent_at = models.DateTimeField(auto_now_add=True)
+    sent_by = models.ForeignKey(User, on_delete=models.CASCADE)
+    recipients_count = models.IntegerField(default=0)
+
+    def __str__(self):
+        return f"{self.subject} ({self.sent_at.date()})"
+
+
+class NewsletterSubscriber(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    subscribed = models.BooleanField(default=True)
+    subscribed_at = models.DateTimeField(auto_now_add=True)
+    unsubscribed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {'Subscribed' if self.subscribed else 'Unsubscribed'}"

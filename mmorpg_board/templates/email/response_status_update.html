@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .status-approved { color: #28a745; }
+        .status-rejected { color: #dc3545; }
+        .status-pending { color: #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Статус вашего отклика изменен</h2>
+
+        <p>Здравствуйте, {{ response.responseUser.username }}!</p>
+
+        <p>Статус вашего отклика на объявление <strong>"{{ response.responseAdvert.title }}"</strong> был изменен.</p>
+
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+            <p><strong>Новый статус:</strong>
+                <span class="status-{{ response.status }}">
+                    {{ response.get_status_display }}
+                </span>
+            </p>
+
+            <p><strong>Текст отклика:</strong> {{ response.text }}</p>
+        </div>
+
+        <a href="{{ site_url }}/advert/{{ response.responseAdvert.id }}/" style="display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">
+            Посмотреть отклик
+        </a>
+    </div>
+</body>
+</html>

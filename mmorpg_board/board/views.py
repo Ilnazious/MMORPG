@@ -1,5 +1,5 @@
 from .forms import AdvertForm, RegisterForm, LoginForm
-from .models import Advert, Response, Profile, OneTimeCode
+from .models import Advert, Response, Profile, OneTimeCode, Newsletter, NewsletterSubscriber
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.core.cache import cache
 from django.shortcuts import render, get_object_or_404, redirect
@@ -9,13 +9,15 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.contrib import messages
 
-from django.core.mail import send_mail
+from django.core.mail import send_mail, send_mass_mail
 from django.conf import settings
 
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.models import User
 from django.db.models import Q
 from .forms import ResponseFilterForm
+
+from django.contrib.admin.views.decorators import staff_member_required
 
 # Create your views here.
 
@@ -282,3 +284,33 @@ def delete_response(request, response_id):
     response.delete()
     messages.success(request, 'Отклик удален.')
     return redirect('responses')
+
+
+@staff_member_required
+def send_newsletter(request):
+    if request.method == 'POST':
+        subject = request.POST.get('subject')
+        message = request.POST.get('message')
+
+        if subject and message:
+            subscribers = NewsletterSubscriber.objects.filter(subscribed=True)
+            recipient_list = [subscriber.user.email for subscriber in subscribers if subscriber.user.email]
+
+            if recipient_list:
+                newsletter = Newsletter.objects.create(
+                    subject=subject,
+                    message=message,
+                    sent_by=request.user,
+                    recipients_count=len(recipient_list)
+                )
+
+                email_message = (subject, message, settings.DEFAULT_FROM_EMAIL, recipient_list)
+
+                try:
+                    send_mass_mail((email_message,))
+                    messages.success(request, f'Рассылка отправлена {len(recipient_list)} подписчикам')
+                except Exception as e:
+                    newsletter.delete()
+                    messages.error(request, f'Ошибка отправки рассылки: {e}')
+
+    return render(request, 'board/newsletter_form.html')

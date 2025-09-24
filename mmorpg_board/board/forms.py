@@ -13,7 +13,7 @@ class AdvertForm(forms.ModelForm):
         model = Advert
         fields = ['title', 'text', 'categoryType']
         widgets = {
-            'text': CKEditorUploadingWidget(),
+            'text': forms.Textarea(attrs={'class': 'ckeditor'}),
         }
 
     def __init__(self, *args, **kwargs):
